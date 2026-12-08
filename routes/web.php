@@ -17,4 +17,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+use App\Http\Controllers\TwoFactorController;
+
+Route::get('/two-factor', [TwoFactorController::class, 'show'])
+    ->name('two-factor.show');
+
+Route::post('/two-factor', [TwoFactorController::class, 'verify'])
+    ->middleware('throttle:6,1')
+    ->name('two-factor.verify');
+
 require __DIR__.'/auth.php';

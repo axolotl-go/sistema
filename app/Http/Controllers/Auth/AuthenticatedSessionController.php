@@ -23,13 +23,24 @@ class AuthenticatedSessionController extends Controller
      * Handle an incoming authentication request.
      */
     public function store(LoginRequest $request): RedirectResponse
-    {
-        $request->authenticate();
+{
+    $request->authenticate();
 
-        $request->session()->regenerate();
+    $user = Auth::user();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+    Auth::logout();
+
+    $request->session()->regenerate();
+
+    if (!$user->google2fa_secret) {
+        $user->google2fa_secret = app('pragmarx.google2fa')->generateSecretKey();
+        $user->save();
     }
+
+    $request->session()->put('2fa:user_id', $user->id);
+
+    return redirect()->route('two-factor.show');
+}
 
     /**
      * Destroy an authenticated session.
